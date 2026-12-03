@@ -7,6 +7,12 @@ class V1::PublicationTypesController < ApplicationController
     render_json
   end
 
+  api :GET, '/publication_types/export', 'Returns every row and column in the publication types table'
+  def export
+    @response[:publication_types] = PublicationType.order(:id).map(&:attributes)
+    render_json
+  end
+
   api :GET, '/publication_types/:id', 'Returns a single publication type based on the publication type id'
   def show
     publication_type = PublicationType.find_by_id(params[:id])

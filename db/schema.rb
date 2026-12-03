@@ -11,7 +11,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20250507150306) do
+ActiveRecord::Schema.define(version: 20260511115311) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -98,7 +98,7 @@ ActiveRecord::Schema.define(version: 20250507150306) do
     t.text     "staffnotes"
     t.text     "orgnr"
     t.boolean  "is_internal",   default: true
-    t.string   "orgdbid"
+    t.text     "orgdbid"
   end
 
   add_index "departments", ["end_year"], name: "index_departments_on_end_year", using: :btree
@@ -363,22 +363,26 @@ ActiveRecord::Schema.define(version: 20250507150306) do
   create_table "publication_links", force: :cascade do |t|
     t.text     "url"
     t.integer  "publication_version_id"
-    t.datetime "created_at",             null: false
-    t.datetime "updated_at",             null: false
+    t.datetime "created_at",                             null: false
+    t.datetime "updated_at",                             null: false
     t.integer  "position"
+    t.boolean  "is_oa",                  default: false
+    t.datetime "checked_at"
   end
 
+  add_index "publication_links", ["checked_at"], name: "index_publication_links_on_checked_at", using: :btree
   add_index "publication_links", ["publication_version_id"], name: "index_publication_links_on_publication_version_id", using: :btree
 
   create_table "publication_types", force: :cascade do |t|
-    t.string   "code",           null: false
-    t.string   "ref_options",    null: false
-    t.datetime "created_at",     null: false
-    t.datetime "updated_at",     null: false
+    t.string   "code",                           null: false
+    t.string   "ref_options",                    null: false
+    t.datetime "created_at",                     null: false
+    t.datetime "updated_at",                     null: false
     t.text     "label_sv"
     t.text     "label_en"
     t.text     "description_sv"
     t.text     "description_en"
+    t.boolean  "has_open_access", default: true
   end
 
   create_table "publication_versions", force: :cascade do |t|
@@ -488,11 +492,23 @@ ActiveRecord::Schema.define(version: 20250507150306) do
     t.integer "id"
   end
 
+  create_table "tmp_affiliated_person_ids_20250905", id: false, force: :cascade do |t|
+    t.integer "id"
+  end
+
   create_table "tmp_delete_person_ids", id: false, force: :cascade do |t|
     t.integer "id_from_people"
   end
 
   create_table "tmp_delete_person_ids_2", id: false, force: :cascade do |t|
+    t.integer "id"
+  end
+
+  create_table "tmp_delete_person_ids_20250905", id: false, force: :cascade do |t|
+    t.integer "id_from_people"
+  end
+
+  create_table "tmp_delete_person_ids_2_20250905", id: false, force: :cascade do |t|
     t.integer "id"
   end
 
@@ -505,6 +521,21 @@ ActiveRecord::Schema.define(version: 20250507150306) do
   end
 
   create_table "tmp_delete_persons_2", id: false, force: :cascade do |t|
+    t.integer "id"
+    t.text    "xkonto"
+    t.text    "orcid"
+    t.text    "cid"
+  end
+
+  create_table "tmp_delete_persons_20250905", id: false, force: :cascade do |t|
+    t.integer "id_from_people"
+    t.integer "id_from_people2publications"
+    t.text    "xkonto"
+    t.text    "orcid"
+    t.text    "cid"
+  end
+
+  create_table "tmp_delete_persons_2_20250905", id: false, force: :cascade do |t|
     t.integer "id"
     t.text    "xkonto"
     t.text    "orcid"

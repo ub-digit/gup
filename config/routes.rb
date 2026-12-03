@@ -21,7 +21,9 @@ Rails.application.routes.draw do
     put "published_publications_admin/:id" => "published_publications#update_admin"
     resources :review_publications
     resources :biblreview_publications
-    resources :publication_types
+    resources :publication_types do
+      get :export, on: :collection
+    end
     resources :postpone_dates
     resources :faculties
     get "people/get_next_id" => "people#get_next_id"

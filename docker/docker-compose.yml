@@ -23,6 +23,7 @@ services:
     environment:
       - RAILS_ENV=${GUP_ENVIRONMENT}
       - RAILS_PORT=${GUP_RAILS_PORT}
+      - GUP_BACKEND_BASE_URL=${GUP_BACKEND_BASE_URL:-http://gup-backend:${GUP_RAILS_PORT}}
       - GUP_AUTH_OVERRIDE=${GUP_AUTH_OVERRIDE}
       - GUP_SECRET_KEY_BASE=${GUP_SECRET_KEY_BASE}
       - GUP_DB_HOST=${GUP_DB_HOST}
