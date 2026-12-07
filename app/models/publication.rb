@@ -72,6 +72,8 @@ class Publication < ActiveRecord::Base
       .where(:'departments.faculty_id' => faculty_ids)
   end
   scope :department_id, ->(department_ids) do
+    # If department_ids is of type Array then flatten it to ensure it's a single-level array
+    department_ids = department_ids.flatten if department_ids.is_a? Array
     includes({:current_version => {:people2publications => :departments2people2publications}})
       .where(:'departments2people2publications.department_id' => department_ids + Department.where(parentid: department_ids).select(:id) + Department.where(grandparentid: department_ids).select(:id))
   end
