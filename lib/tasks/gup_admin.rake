@@ -1,4 +1,39 @@
+require 'json'
+require 'rest-client'
+require 'stringio'
+require 'uri'
+
 namespace :gup_admin do
+  desc "Send publication types to GUP admin index manager"
+  task :index_publication_types => :environment do
+    index_manager_url, api_key = %w[
+      GUP_ADMIN_INDEX_MANAGER_BASE_URL
+      GUP_ADMIN_INDEX_MANAGER_API_KEY
+    ].map do |name|
+      value = ENV[name]
+      raise "Set #{name} to run this task" if value.nil? || value.strip.empty?
+
+      value
+    end
+
+    publication_types = PublicationType.order(:id).map(&:attributes)
+
+    index_url = URI.parse("#{index_manager_url.sub(%r{/+\z}, '')}/api/index_publication_types")
+    index_url.query = URI.encode_www_form(api_key: api_key)
+    RestClient::Request.execute(
+      method: :put,
+      url: index_url.to_s,
+      payload: { api_key: api_key, data: publication_types }.to_json,
+      headers: { content_type: :json, accept: :json },
+      max_redirects: 0,
+      # Keep the query string and payload out of RestClient's global log.
+      log: StringIO.new
+    )
+    puts "Sent #{publication_types.length} publication types to GUP admin index manager."
+  rescue RestClient::Exception => error
+    raise "GUP Admin index manager PUT /api/index_publication_types failed (#{error.http_code || error.class})", cause: nil
+  end
+
   desc "Put publications to GUP admin index manager"
   task :index_all_publications => :environment do
     limit = ENV['LIMIT']
